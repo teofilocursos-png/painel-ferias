@@ -531,7 +531,7 @@
       document.getElementById('modalCadastroRapido').classList.add('open');
     }
 
-    function aoMudarTipoRapido() { var ehPermuta = document.getElementById('rapidoTipo').value === 'Permuta'; document.getElementById('rapidoPermutaWrap').style.display = ehPermuta ? 'block' : 'none'; if (!ehPermuta) { document.getElementById('rapidoPermutaOpcao').value = ''; aoMudarPermuta('rapidoPermutaOpcao', 'rapidoPermutaPessoaWrap', 'rapidoPermutaPessoa'); } } function ehDebitoEv(ev) { return ev.TipoEvento === 'Débito' || (ev.TipoEvento === 'Permuta' && String(ev.OpcaoFerias || '') === 'Débito'); } function obterValorPermuta(opSelId, pessoaSelId) { var op = document.getElementById(opSelId).value; if (op === 'Pessoa') { var pessoa = document.getElementById(pessoaSelId).value; return pessoa ? 'Pessoa:' + pessoa : ''; } return op; } function popularPessoasPermuta(selId) { var sel = document.getElementById(selId); var atual = sel.value; var html = '<option value="">Selecione o operador...</option>'; (STATE.funcionarios || []).filter(function(f) { return /^Grupo [A-E]$/.test(String(f.Grupo || '').trim()) && !SUPERVISORES_OFICIAIS[f.FuncionarioID] && !/Supervisor/i.test(String(f.Cargo || '')); }).sort(function(a, b) { return String(a.Nome).localeCompare(String(b.Nome)); }).forEach(function(f) { html += '<option value="' + esc(f.FuncionarioID) + '">' + esc(f.Nome) + ' (' + esc(String(f.Grupo).trim()) + ')</option>'; }); sel.innerHTML = html; sel.value = atual; } function aoMudarPermuta(opSelId, wrapId, pessoaSelId) { var isPessoa = document.getElementById(opSelId).value === 'Pessoa'; document.getElementById(wrapId).style.display = isPessoa ? 'block' : 'none'; if (isPessoa) popularPessoasPermuta(pessoaSelId); } function confirmarCadastroRapido(ev) {
+    function aoMudarTipoRapido() { var ehPermuta = document.getElementById('rapidoTipo').value === 'Permuta'; document.getElementById('rapidoPermutaWrap').style.display = ehPermuta ? 'block' : 'none'; if (!ehPermuta) { document.getElementById('rapidoPermutaOpcao').value = ''; aoMudarPermuta('rapidoPermutaOpcao', 'rapidoPermutaPessoaWrap', 'rapidoPermutaPessoa'); } } function ehDebitoEv(ev) { return ev.TipoEvento === 'Débito' || (ev.TipoEvento === 'Permuta' && String(ev.OpcaoFerias || '') === 'Débito'); } function obterValorPermuta(opSelId, pessoaSelId) { var op = document.getElementById(opSelId).value; if (op === 'Pessoa') { var pessoa = document.getElementById(pessoaSelId).value; return pessoa ? 'Pessoa:' + pessoa : ''; } return op; } function grupoLetraPessoa(f) { var g = String(f.Grupo || '').replace('Grupo ', '').trim(); if (/^[A-E]$/.test(g)) return g; var chaves = Object.keys(SUPERVISOR_POR_GRUPO); for (var i = 0; i < chaves.length; i++) { if (SUPERVISOR_POR_GRUPO[chaves[i]] === f.FuncionarioID) return chaves[i]; } return ''; } function popularPessoasPermuta(selId) { var sel = document.getElementById(selId); var atual = sel.value; var html = '<option value="">Selecione o operador...</option>'; (STATE.funcionarios || []).filter(function(f) { return grupoLetraPessoa(f) !== ''; }).sort(function(a, b) { return String(a.Nome).localeCompare(String(b.Nome)); }).forEach(function(f) { html += '<option value="' + esc(f.FuncionarioID) + '">' + esc(f.Nome) + ' (Grupo ' + esc(grupoLetraPessoa(f)) + ')</option>'; }); sel.innerHTML = html; sel.value = atual; } function aoMudarPermuta(opSelId, wrapId, pessoaSelId) { var isPessoa = document.getElementById(opSelId).value === 'Pessoa'; document.getElementById(wrapId).style.display = isPessoa ? 'block' : 'none'; if (isPessoa) popularPessoasPermuta(pessoaSelId); } function confirmarCadastroRapido(ev) {
       ev.preventDefault();
       if (STATE.gravando) return;
 
@@ -868,7 +868,7 @@
     var op = String(ev.OpcaoFerias || '');
     var orig = mapaFunc[ev.FuncionarioID];
     if (!orig) return;
-    var grupoOrig = String(orig.Grupo || '').replace('Grupo ', '').trim();
+    var grupoOrig = grupoLetraPessoa(orig);
     var nomeR = primeiroNomeEfetivo(orig.Nome);
     if (op.indexOf('Grupo ') === 0) {
       var destino = op.substring(6).trim();
@@ -878,7 +878,7 @@
       var pid = op.substring(7);
       var pessoa = mapaFunc[pid];
       if (!pessoa) return;
-      var grupoDestino = String(pessoa.Grupo || '').replace('Grupo ', '').trim();
+      var grupoDestino = grupoLetraPessoa(pessoa);
       var nomeP = primeiroNomeEfetivo(pessoa.Nome);
       saidas[ev.FuncionarioID] = 'em permuta com ' + nomeP;
       saidas[pid] = 'em permuta com ' + nomeR;
