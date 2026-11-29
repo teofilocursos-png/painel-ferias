@@ -305,6 +305,7 @@
           <li><b>Ausência / Motivo</b> mostra quem está fora e o tipo de evento (de Férias, de Treinamento, no GPI etc.).</li>
           <li><b>Status</b> é a quantidade de operadores disponíveis no turno, incluindo o supervisor.</li>
           <li><b>Supervisores e Operadores</b> mostra o supervisor (ou interino) e a quantidade de operadores.</li>
+<li><b>Grupos de Folga Disponíveis</b> mostra os grupos de folga que podem ser chamados para hora extra. O grupo que sai para folga às 07:00 não conta.</li>
         </ul>
         <div style="margin-top:6px;">
           <span style="display:inline-block;width:14px;height:14px;background:#dc2626;border:1px solid #991b1b;vertical-align:middle;"></span>
@@ -332,7 +333,7 @@
             <tr>
               <th>Mês</th><th>Data</th><th>Dia da Semana</th><th>Turno</th><th>Horário</th>
               <th>Grupo Escalado</th><th>Supervisor</th><th>Operadores Disponíveis</th>
-              <th>Ausência / Motivo</th><th>Status</th><th>Supervisores e Operadores</th>
+              <th>Ausência / Motivo</th><th>Status</th><th>Supervisores e Operadores</th><th>Grupos de Folga Disponíveis</th>
             </tr>
           </thead>
           <tbody id="efetivoTbody"></tbody>
@@ -823,6 +824,17 @@
       ];
     }
 
+    function gruposFolgaDisponiveis(iso) {
+      var p = iso.split('-');
+      var ontemISO = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) - 1)).toISOString().slice(0, 10);
+      var escalaHoje = calcularEscalaDoDiaJS(iso);
+      // Grupo que fez a noite anterior sai às 07:00 para folga e não conta como disponível.
+      var grupoSaindo = calcularEscalaDoDiaJS(ontemISO).noiteGrupo;
+      return ['A', 'B', 'C', 'D', 'E'].filter(function(g) {
+        return g !== escalaHoje.manhaGrupo && g !== escalaHoje.noiteGrupo && g !== grupoSaindo;
+      });
+    }
+
     function montarLinhaEfetivo(iso, dataBR, diaSemana, turno, horario, grupo, ehManha) {
       var mapaFunc = STATE.mapaFunc || {};
       var supervisor = mapaFunc[SUPERVISOR_POR_GRUPO[grupo]];
@@ -879,6 +891,7 @@
         '<td>' + esc(textoAusencia) + '</td>' +
         '<td>' + totalPessoas + ' ' + (totalPessoas === 1 ? 'Operador' : 'Operadores') + (textoNecessario ? '<br><b>' + esc(textoNecessario) + '</b>' : '') + '</td>' +
         '<td>' + rotuloSupervisor + ' / ' + (totalPessoas - 1) + ' ' + ((totalPessoas - 1) === 1 ? 'Operador' : 'Operadores') + '</td>' +
+        '<td>' + esc(gruposFolgaDisponiveis(iso).map(function(g) { return 'Grupo ' + g; }).join(' - ') || 'Nenhum') + '</td>' +
         '</tr>';
     }
 
