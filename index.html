@@ -900,6 +900,7 @@ function construirTituloEventoPython(ev, func) {       var grp = formatarRotuloG
       saidas[ev.FuncionarioID] = 'fez permuta com ' + nomeP;
       saidas[pid] = 'fez permuta com ' + nomeR;
       (entradas[grupoDestino] = entradas[grupoDestino] || []).push({ id: ev.FuncionarioID, texto: nomeR + ' (permuta com ' + nomeP + ')' });
+      (entradas[grupoOrig] = entradas[grupoOrig] || []).push({ id: pid, texto: nomeP + ' (permuta com ' + nomeR + ')' });
     }
   });
   return { saidas: saidas, entradas: entradas };
