@@ -1,4 +1,4 @@
-const CACHE_NAME = 'painel-ferias-pwa-v16';
+const CACHE_NAME = 'painel-ferias-pwa-v17';
 const STATIC_ASSETS = [
   './',
   './index.html',
