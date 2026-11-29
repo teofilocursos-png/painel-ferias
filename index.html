@@ -947,6 +947,9 @@ function montarLinhaEfetivo(iso, dataBR, diaSemana, turno, horario, grupo, ehMan
       if (ehDiaCalculo && totalPessoas < 3) {
         classeAlerta = ' efetivo-vermelho';
         textoNecessario = 'Necessário chamar ' + faltamSemErivaldo + ' ' + (faltamSemErivaldo === 1 ? 'operador' : 'operadores');
+      } else if (!ehManha && totalPessoas <= 1) {
+        classeAlerta = ' efetivo-vermelho';
+        textoNecessario = 'Apenas ' + totalPessoas + ' ' + (totalPessoas === 1 ? 'operador disponível' : 'operadores disponíveis') + ' no turno da noite';
       } else if (totalPessoas === 3 && comSuporteErivaldo) {
         classeAlerta = ' efetivo-amarelo';
         textoNecessario = 'necessário extensão de jornada do ADM';
