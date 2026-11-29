@@ -830,6 +830,7 @@ function construirTituloEventoPython(ev, func) {       var grp = formatarRotuloG
      * (não cancelado) na data aparece como ausente.
      * ======================================================================== */
     var SUPERVISOR_POR_GRUPO = { A: 'BTAY', B: 'BTBB', C: 'BTAF', D: 'TLNH', E: 'BTAT' };
+    var ID_ERIVALDO = 'DFE8';
     var MESES_EFETIVO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     var DIAS_SEMANA_EFETIVO = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
@@ -935,8 +936,11 @@ function montarLinhaEfetivo(iso, dataBR, diaSemana, turno, horario, grupo, ehMan
       });
       (permutas.entradas[grupo] || []).forEach(function(e) { if (!eventoPorFunc[e.id]) disponiveis.push(e.texto); });
 
-      var ehDiaCalculo = ehManha && new Date(iso + 'T00:00:00').getDay() >= 1 && new Date(iso + 'T00:00:00').getDay() <= 5; var comSuporteErivaldo = ehManha && new Date(iso + 'T00:00:00').getDay() >= 1 && new Date(iso + 'T00:00:00').getDay() <= 4;
+      var ehDiaCalculo = ehManha && new Date(iso + 'T00:00:00').getDay() >= 1 && new Date(iso + 'T00:00:00').getDay() <= 5;       var ehDiaErivaldo = ehManha && new Date(iso + 'T00:00:00').getDay() >= 1 && new Date(iso + 'T00:00:00').getDay() <= 4;
+      var motivoErivaldo = eventoPorFunc[ID_ERIVALDO] ? rotuloEventoEfetivo(eventoPorFunc[ID_ERIVALDO]) : (permutas.saidas[ID_ERIVALDO] || '');
+      var comSuporteErivaldo = ehDiaErivaldo && !motivoErivaldo;
       if (comSuporteErivaldo) disponiveis.push('Erivaldo (ADM)');
+      else if (ehDiaErivaldo) ausencias.push('Erivaldo (ADM) ' + motivoErivaldo);
       var textoAusencia = ausencias.length ? ausencias.join(' - ') : 'Escala Padrão';
       if (comSuporteErivaldo) textoAusencia += ' - Suporte do Erivaldo';
       var totalPessoas = disponiveis.length;
