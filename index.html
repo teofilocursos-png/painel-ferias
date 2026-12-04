@@ -280,7 +280,7 @@
           <b>Como ler este painel</b>
           <ul>
             <li><b>Dias em débito:</b> soma dos dias cadastrados como Permuta → Débito, contados no mês em que o débito começa.</li>
-            <li><b>Demandas:</b> operadores que faltam para fechar 3 no turno, sem contar o Erivaldo. Ex.: 2 operadores gera 1; 1 operador gera 2; 3 com Erivaldo ou 3 sem Erivaldo não gera. Soma os turnos de manhã e noite de cada dia.</li>
+            <li><b>Demandas:</b> quantidade de turnos pintados de amarelo ou vermelho na escala de efetivo, manhã e noite, em todos os dias do mês.</li>
             <li><b>Dias em serviço e em treinamento:</b> dias-operador. Cada operador conta 1 para cada dia dentro do evento, no mês.</li>
           </ul>
         </div>
@@ -990,7 +990,7 @@ function montarLinhaEfetivo(iso, dataBR, diaSemana, turno, horario, grupo, ehMan
         textoNecessario = 'necessário extensão de jornada do ADM';
       }
       var rotuloSupervisor = (eventoPorFunc[SUPERVISOR_POR_GRUPO[grupo]] || permutas.saidas[SUPERVISOR_POR_GRUPO[grupo]]) ? '1 Interino' : '1 Supervisor';
-      var demanda = ehDiaCalculo ? Math.max(0, faltamSemErivaldo) : 0;
+      var demanda = classeAlerta ? 1 : 0;
       var fimDeSemana = [0, 6].indexOf(new Date(iso + 'T00:00:00').getDay()) !== -1;
       return '<tr data-demanda="' + demanda + '" class="' + (ehManha ? 'efetivo-manha' : 'efetivo-noite') + (fimDeSemana ? ' efetivo-fds' : '') + classeAlerta + '">' +
         (ehManha ? '<td rowspan="2">' + esc(MESES_EFETIVO[Number(iso.substr(5, 2)) - 1]) + '</td>' : '') +
@@ -1010,7 +1010,7 @@ function montarLinhaEfetivo(iso, dataBR, diaSemana, turno, horario, grupo, ehMan
 
     var GRUPOS_PAINEL_EFETIVO = [
       { chave: 'debito', rotulo: 'Dias em débito', cor: '#2563eb' },
-      { chave: 'demanda', rotulo: 'Demandas (operadores faltantes)', cor: '#dc2626' },
+      { chave: 'demanda', rotulo: 'Demandas (turnos amarelos/vermelhos)', cor: '#dc2626' },
       { chave: 'servico', rotulo: 'Hora extra / Serviço', cor: '#16a34a' },
       { chave: 'treinamento', rotulo: 'Dias em treinamento', cor: '#f59e0b' }
     ];
