@@ -527,6 +527,8 @@
       var optFerias = document.querySelector('#rapidoTipo option[value="Férias"]');
       optFerias.disabled = STATE.bloqueioFeriasAtivo;
       document.getElementById('rapidoTipo').value = STATE.bloqueioFeriasAtivo ? 'GPI' : 'Férias';
+      document.getElementById('rapidoPermutaOpcao').value = '';
+      aoMudarTipoRapido();
       document.getElementById('rapidoInicio').value = dataISO;
       document.getElementById('rapidoFim').value = dataISO;
       document.getElementById('rapidoObs').value = '';
